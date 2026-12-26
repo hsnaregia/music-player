@@ -4,7 +4,6 @@ let currentIndex = 0;
 const ram = document.getElementById('ram_box');
 const cold = document.getElementById('cold_box');
 const mohsen = document.getElementById('mohsen_box')
-const smallplayer = document.getElementById('small_player');
 const artist = document.getElementById('art_sect');
 const artist_sec = document.getElementById('artists')
 const exit_page = document.getElementById('exit2');
@@ -13,7 +12,7 @@ const exit_page = document.getElementById('exit2');
 
 
 export function artists_page_open(){
-  ram.addEventListener('click' , function (){
+  ram?.addEventListener('click' , function (){
     nav.classList.remove('show');
     nav.classList.add('hide');
 
@@ -26,7 +25,7 @@ export function artists_page_open(){
 
   })
 
-  cold.addEventListener('click',function (){
+  cold?.addEventListener('click',function (){
     nav.classList.remove('show');
     nav.classList.add('hide');
 
@@ -38,7 +37,7 @@ export function artists_page_open(){
 
 
   })
-  mohsen.addEventListener('click' , function (){
+  mohsen?.addEventListener('click' , function (){
     nav.classList.remove('show');
     nav.classList.add('hide');
 
@@ -52,7 +51,7 @@ export function artists_page_open(){
 
   })
 
-  exit_page.addEventListener('click' , function(){
+  exit_page?.addEventListener('click' , function(){
     var artist_bkg = document.getElementById('artist_page_pic');
     var Info = document.getElementById('artist_info');
     
@@ -69,9 +68,11 @@ export function artists_page_open(){
 
 ///////////
 function showSlide(index) {
+  const activeIndex = ((index % slideIds.length) + slideIds.length) % slideIds.length;
   slideIds.forEach((id, i) => {
     const slide = document.getElementById(id);
-    if (i === index) {
+    if (!slide) return;
+    if (i === activeIndex) {
       slide.classList.remove("hide");
       slide.classList.add("show", "animate-slide-in-right");
       slide.classList.remove("slide-out-left");
@@ -87,9 +88,13 @@ function nextSlide() {
   showSlide(currentIndex);
 }
 
-// Change slide every 3 seconds
-setInterval(nextSlide, 3000);
-showSlide(currentIndex); // Show the first 
+let sliderInterval = null;
+
+export function startSlider(interval = 3000) {
+  if (sliderInterval !== null) window.clearInterval(sliderInterval);
+  showSlide(currentIndex);
+  sliderInterval = window.setInterval(nextSlide, interval);
+}
 
 export { slideIds, currentIndex, showSlide, nextSlide };
 
@@ -106,18 +111,18 @@ export function click(){
         clear_look();
         this.classList.add('activate');
         if (this.id == 'home') {
-          nav_pages[0].classList.remove('hide');
-          nav_pages[0].classList.add('show');
+          nav_pages[0]?.classList.remove('hide');
+          nav_pages[0]?.classList.add('show');
           nav.classList.remove('hide');
           nav.classList.add('show');
         } else if (this.id == 'player') {
-          nav_pages[2].classList.remove('hide');
-          nav_pages[2].classList.add('show');
+          nav_pages[2]?.classList.remove('hide');
+          nav_pages[2]?.classList.add('show');
           nav.classList.remove('show');
           nav.classList.add('hide');
         } else if (this.id == 'artist') {
-          nav_pages[1].classList.remove('hide');
-          nav_pages[1].classList.add('show');
+          nav_pages[1]?.classList.remove('hide');
+          nav_pages[1]?.classList.add('show');
           nav.classList.remove('hide');
           nav.classList.add('show');
         }
@@ -132,8 +137,8 @@ export function comeBack() {
       nav_pages[2].classList.remove('show');
       nav_pages[2].classList.add('hide');
 
-      nav_pages[0].classList.remove('hide');
-      nav_pages[0].classList.add('show');
+      nav_pages[0]?.classList.remove('hide');
+      nav_pages[0]?.classList.add('show');
 
       nav.classList.add('show');
       nav.classList.remove('hide');
@@ -165,13 +170,13 @@ const rec_sec = document.getElementById('rec-music-prt');
 
 export function move_around (){
   
- left_move.addEventListener('click',function(){
+ left_move?.addEventListener('click',function(){
   rec_sec.scrollBy({
     left:-90 ,
     behavior:"smooth"
   });
  }) ;
- right_move.addEventListener('click',function (){
+ right_move?.addEventListener('click',function (){
     rec_sec.scrollBy({
       left:90 ,
       behavior:"smooth"
