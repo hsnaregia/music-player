@@ -1,4 +1,3 @@
-import { play } from "./play.js";
 import { artist_fetch } from "../services/config.js";
 const slideIds = ["slider1", "slider2", "slider3"];
 let currentIndex = 0;

@@ -1,179 +1,141 @@
-import { MP } from "./autoMediaPlayer.js";
-const url = 'http://gr.vaxgame.top:3000';
-const pic = document.getElementById('cover');
-const music = document.getElementById('music_name');
-const artist = document.getElementById('artist_name');
+import { MP } from './autoMediaPlayer.js';
+
+const API_URL = 'http://gr.vaxgame.top:3000';
 const audio = document.getElementById('audio');
-const audiosource = document.getElementById('audioSource');
+const audioSource = document.getElementById('audioSource');
+const cover = document.getElementById('cover');
+const songName = document.getElementById('music_name');
+const artistName = document.getElementById('artist_name');
+const miniCover = document.getElementById('song_img');
+const miniName = document.getElementById('song_name');
+const currentTimeLabel = document.getElementById('current-Time');
+const totalTimeLabel = document.getElementById('total-Time');
+const progress = document.getElementById('progress');
 
-const back  = document.querySelectorAll('.backward_btn');
-const playing = document.querySelectorAll('.play_btn');
-const forward = document.querySelectorAll('.forward_btn');
+const previousButtons = document.querySelectorAll('.backward_btn');
+const nextButtons = document.querySelectorAll('.forward_btn');
+const playButtons = document.querySelectorAll('.play_btn');
+const pauseIconButtons = document.querySelectorAll('#play_media_btn, #play_media_btn3');
+const playIconButtons = document.querySelectorAll('#play_media_btn2, #play_media_btn4');
 
-let isplaying = false ;
+let songs = [];
+let currentIndex = 0;
+let isPlaying = false;
 
-const image = document.getElementById('song_img');
-const name = document.getElementById('song_name');
-
-const mini =  document.getElementById('small_player');
-const nav = document.getElementById('stick_bot_nav');
-const play_btn=document.getElementById('play_media_btn');
-const pause_btn=document.getElementById('play_media_btn2');
-const play_btn1=document.getElementById('play_media_btn3');
-const pause_btn1=document.getElementById('play_media_btn4');
-
-
-let intervalId; 
-export function play(song_list , index ,end){
-   var count = index;
-    
-    MP();
-    isplaying =true;
-    
-    play_pause();
-    
-    change_look(song_list,count);
-    back.forEach((element) => {
-        element.addEventListener('click',function (){
-            count--;
-            if(count< 0)
-                count=song_list.length-1;
-            change_look(song_list , count);
-            
-        })
-    })
-    forward.forEach((element) => {
-        element.addEventListener('click',function (){
-            count++;
-            if(count>song_list.length-1)
-                count = 0;
-            change_look(song_list , count);
-           
-        })
-    })
-    audio.addEventListener('ended', function () {
-        count++;
-        if (count >= song_list.length) count = 0; 
-        change_look(song_list, count); 
-    });
-    
-    mini_player();
-}
-// ///////////////
-function music_timer(src) {
-    const totalTime= document.getElementById('total-Time');
-    const progressSlider = document.getElementById('progress');
-    audio.addEventListener('loadedmetadata', function() {
-        console.log( `Duration: ${audio.duration} seconds`);
-        const totalSeconds = audio.duration;
-        const minutes = Math.floor(totalSeconds / 60); 
-        const seconds = Math.floor(totalSeconds % 60);
-        totalTime.textContent = `${minutes}:${seconds}`;
-        timer(Math.floor(totalSeconds));
-    });
-    
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
-function timer(total){
-    let currentTime = document.getElementById('current-Time');
-    let b=0 , c=0 , d=0;
-    let counter;
-    intervalId = setInterval(() => {
-       if(isplaying){ d++;
-        if(d==10){
-            d=0;
-            c++;
-            if(c==6&d==0){
-                c=0;
-                b++;
-            }
-        }
-        currentTime.textContent = `0${b}:${c}${d}`;  
-        
-    }else{
-            intervalId = clearInterval;
-            
-        }
-        
-    },1000);
+function updatePlayButtons() {
+  pauseIconButtons.forEach((button) => {
+    button.classList.toggle('show', isPlaying);
+    button.classList.toggle('hide', !isPlaying);
+  });
+  playIconButtons.forEach((button) => {
+    button.classList.toggle('show', !isPlaying);
+    button.classList.toggle('hide', isPlaying);
+  });
 }
-////////////////////////
-function media_play(src) {
-    play_btn.classList.remove('hide');
-    play_btn.classList.add('show');
-    pause_btn.classList.add('hide');
-    pause_btn.classList.remove('show');
-    
-    play_btn1.classList.remove('hide');
-    play_btn1.classList.add('show');
-    pause_btn1.classList.add('hide');
-    pause_btn1.classList.remove('show');
-    
-    audiosource.src = `${url}/stream/${src}`;
-    audio.load();
-    console.log(audiosource.src);
-    music_timer(src);
+
+function updateMiniPlayer() {
+  const miniPlayer = document.getElementById('small_player');
+  miniPlayer?.classList.toggle('show', isPlaying);
+  miniPlayer?.classList.toggle('hide', !isPlaying);
+}
+
+function renderSong() {
+  const song = songs[currentIndex];
+  if (!song || !audio || !audioSource) return;
+
+  cover.src = `${API_URL}/${song.cover}`;
+  miniCover.src = `${API_URL}/${song.cover}`;
+  songName.textContent = song.name || 'Unknown track';
+  miniName.textContent = song.name || 'Unknown track';
+  artistName.textContent = song.artist || 'Unknown artist';
+
+  audio.pause();
+  audioSource.src = `${API_URL}/stream/${song.src}`;
+  audio.load();
+  isPlaying = true;
+  updatePlayButtons();
+  updateMiniPlayer();
+
+  audio.play().catch((error) => {
+    isPlaying = false;
+    updatePlayButtons();
+    updateMiniPlayer();
+    console.error('Unable to play this track:', error);
+  });
+}
+
+function playNext() {
+  if (!songs.length) return;
+  currentIndex = (currentIndex + 1) % songs.length;
+  renderSong();
+}
+
+function playPrevious() {
+  if (!songs.length) return;
+  currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+  renderSong();
+}
+
+export function play(songList, index = 0) {
+  if (!Array.isArray(songList) || songList.length === 0) return;
+
+  songs = songList;
+  currentIndex = Math.min(Math.max(index, 0), songs.length - 1);
+  MP();
+  renderSong();
+}
+
+function togglePlayback() {
+  if (!audio || !songs.length) return;
+
+  if (audio.paused) {
     audio.play().then(() => {
-        console.log("Audio is playing.");
-    }).catch(error => {
-        console.error("Error playing audio:", error);
-    });
+      isPlaying = true;
+      updatePlayButtons();
+      updateMiniPlayer();
+    }).catch((error) => console.error('Unable to resume playback:', error));
+  } else {
+    audio.pause();
+    isPlaying = false;
+    updatePlayButtons();
+    updateMiniPlayer();
+  }
 }
 
-function change_look(song_list , count){
-    console.log(count);
-    pic.src = `${url}/${song_list[count].cover}`;
-    music.textContent= song_list[count].name; 
-    artist.textContent= song_list[count].artist;
-    image.src =`${url}/${song_list[count].cover}` ;
-    name.textContent =song_list[count].name;
+previousButtons.forEach((button) => button.addEventListener('click', playPrevious));
+nextButtons.forEach((button) => button.addEventListener('click', playNext));
+playButtons.forEach((button) => button.addEventListener('click', togglePlayback));
 
-
-    media_play(song_list[count].src);
-    
-}
-export function play_pause(){
-    playing.forEach((element) => {
-        element.addEventListener('click' , function() {
-            if(isplaying){
-                play_btn.classList.remove('show');
-                play_btn.classList.add('hide');
-                pause_btn.classList.add('show');
-                pause_btn.classList.remove('hide');
-
-                play_btn1.classList.remove('show');
-                play_btn1.classList.add('hide');
-                pause_btn1.classList.add('show');
-                pause_btn1.classList.remove('hide');
-                isplaying = false;
-                audio.pause();
-            }
-            else{
-                play_btn.classList.remove('hide');
-                play_btn.classList.add('show');
-                pause_btn.classList.add('hide');
-                pause_btn.classList.remove('show');
-
-                play_btn1.classList.remove('hide');
-                play_btn1.classList.add('show');
-                pause_btn1.classList.add('hide');
-                pause_btn1.classList.remove('show');
-                isplaying= true;
-                audio.play();
-            }
-        })
-    })
-}
-
-function mini_player(){
-    if(isplaying){
-        nav.classList.contains('show');
-        mini.classList.add('show');
-        mini.classList.remove('hide');
-    }
-    else if(!isplaying || !nav.classList.contains('show')){
-        mini.classList.add('hide');
-        mini.classList.remove('show');
-    }
-}
-
+audio?.addEventListener('ended', playNext);
+audio?.addEventListener('play', () => {
+  isPlaying = true;
+  updatePlayButtons();
+  updateMiniPlayer();
+});
+audio?.addEventListener('pause', () => {
+  isPlaying = false;
+  updatePlayButtons();
+  updateMiniPlayer();
+});
+audio?.addEventListener('loadedmetadata', () => {
+  totalTimeLabel.textContent = formatTime(audio.duration);
+  progress.max = String(Math.floor(audio.duration || 0));
+});
+audio?.addEventListener('timeupdate', () => {
+  currentTimeLabel.textContent = formatTime(audio.currentTime);
+  if (progress && !progress.matches(':active')) {
+    progress.value = String(Math.floor(audio.currentTime));
+  }
+});
+progress?.addEventListener('input', () => {
+  if (audio && Number.isFinite(audio.duration)) {
+    audio.currentTime = Number(progress.value);
+  }
+});
