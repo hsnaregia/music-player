@@ -19,5 +19,12 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check JavaScript module syntax
+        run: |
+          for file in public/main.js src/scripts/*.js src/services/*.js; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Test playback utilities
+        run: npm test
       - name: Build Tailwind stylesheet
         run: npm run build
