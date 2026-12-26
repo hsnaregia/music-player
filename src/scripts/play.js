@@ -1,5 +1,6 @@
 import { MP } from './autoMediaPlayer.js';
 import { apiUrl } from '../services/api.js';
+import { clampTrackIndex, formatTime, moveTrackIndex } from './player-utils.mjs';
 const audio = document.getElementById('audio');
 const audioSource = document.getElementById('audioSource');
 const cover = document.getElementById('cover');
@@ -20,13 +21,6 @@ const playIconButtons = document.querySelectorAll('#play_media_btn2, #play_media
 let songs = [];
 let currentIndex = 0;
 let isPlaying = false;
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds)) return '0:00';
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60);
-  return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
-}
 
 function updatePlayButtons() {
   pauseIconButtons.forEach((button) => {
@@ -49,13 +43,26 @@ function renderSong() {
   const song = songs[currentIndex];
   if (!song || !audio || !audioSource) return;
 
-  cover.src = apiUrl(song.cover);
-  miniCover.src = apiUrl(song.cover);
+  if (song.cover) {
+    cover.src = apiUrl(song.cover);
+    miniCover.src = apiUrl(song.cover);
+  } else {
+    cover.removeAttribute('src');
+    miniCover.removeAttribute('src');
+  }
   songName.textContent = song.name || 'Unknown track';
   miniName.textContent = song.name || 'Unknown track';
   artistName.textContent = song.artist || 'Unknown artist';
 
   audio.pause();
+  if (!song.src) {
+    isPlaying = false;
+    songName.textContent = 'Track unavailable';
+    miniName.textContent = 'Track unavailable';
+    updatePlayButtons();
+    updateMiniPlayer();
+    return;
+  }
   audioSource.src = apiUrl(`stream/${song.src}`);
   audio.load();
   currentTimeLabel.textContent = '0:00';
@@ -76,13 +83,13 @@ function renderSong() {
 
 function playNext() {
   if (!songs.length) return;
-  currentIndex = (currentIndex + 1) % songs.length;
+  currentIndex = moveTrackIndex(currentIndex, songs.length, 1);
   renderSong();
 }
 
 function playPrevious() {
   if (!songs.length) return;
-  currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+  currentIndex = moveTrackIndex(currentIndex, songs.length, -1);
   renderSong();
 }
 
@@ -90,7 +97,7 @@ export function play(songList, index = 0) {
   if (!Array.isArray(songList) || songList.length === 0) return;
 
   songs = songList;
-  currentIndex = Math.min(Math.max(index, 0), songs.length - 1);
+  currentIndex = clampTrackIndex(index, songs.length);
   MP();
   renderSong();
 }
