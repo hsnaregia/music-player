@@ -1,10 +1,9 @@
 import { page } from '../scripts/artistPage.js';
 import { recommended } from '../scripts/recommended.js';
-
-const API_URL = 'http://gr.vaxgame.top:3000';
+import { API_URL } from './api.js';
 
 async function request(path) {
-  const response = await fetch(`${API_URL}${path}`);
+  const response = await fetch(`${API_URL}${path}`, { headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`Music service returned ${response.status}`);
   }
@@ -14,6 +13,9 @@ async function request(path) {
 export async function fetch_data() {
   try {
     const data = await request('/api/enallsong');
+    if (!Array.isArray(data?.songs) || data.songs.length === 0) {
+      throw new Error('The music service returned an empty catalogue.');
+    }
     recommended(data, API_URL);
   } catch (error) {
     console.error('Could not load recommended music:', error);

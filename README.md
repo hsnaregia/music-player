@@ -26,7 +26,7 @@ MusiPly is a browser-based music player built with vanilla JavaScript, HTML, and
 - A local static web server
 - Access to the music API used by this project
 
-The music catalogue and audio files are provided by an external service at `http://gr.vaxgame.top:3000`. This repository does not contain that backend. The service must be online and permit requests from the origin serving the frontend. The endpoint currently uses HTTP, so browsers may block requests when the frontend is hosted over HTTPS.
+The music catalogue and audio files are provided by an external service at `http://gr.vaxgame.top:3000`. This repository does not contain that backend. The service must be online and permit requests from the origin serving the frontend. The default endpoint currently uses HTTP, so browsers may block requests when the frontend is hosted over HTTPS. To point the frontend at an HTTPS-enabled API, define `window.MUSIPLY_API_URL` before loading `main.js`.
 
 ## Setup
 
@@ -36,13 +36,21 @@ Install the dependencies:
 npm install
 ```
 
-Generate the Tailwind stylesheet from the repository root:
+Build the Tailwind stylesheet from the repository root:
 
 ```bash
-npx tailwindcss -i ./public/input.css -o ./dist/output.css
+npm run build
 ```
 
-Serve the repository root with a local static server, then open:
+During development, keep the stylesheet in sync while editing:
+
+```bash
+npm run watch:css
+```
+
+The generated `dist/` directory is build output and is intentionally not committed. Run the build before deploying or serving the site.
+
+Serve the repository root with a local static server after building the stylesheet, then open:
 
 ```text
 /public/index.html
@@ -87,3 +95,7 @@ The response data is expected to include song fields such as `name`, `artist`, `
 ## Notes
 
 The frontend is intentionally kept framework-free. Playback state and event handlers are managed in JavaScript modules, while the browser's native Audio API handles media playback.
+
+## Continuous Integration
+
+GitHub Actions runs `npm ci` and `npm run build` for pull requests and pushes to `main`. This validates dependency installation and Tailwind CSS generation; it does not verify that the external music API is online or that browser playback works end to end.
