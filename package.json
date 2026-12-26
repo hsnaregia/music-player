@@ -8,6 +8,7 @@
   "scripts": {
     "build": "npm run build:css",
     "build:css": "tailwindcss -i ./public/input.css -o ./dist/output.css --minify",
-    "watch:css": "tailwindcss -i ./public/input.css -o ./dist/output.css --watch"
+    "watch:css": "tailwindcss -i ./public/input.css -o ./dist/output.css --watch",
+    "test": "node --test"
   }
 }
