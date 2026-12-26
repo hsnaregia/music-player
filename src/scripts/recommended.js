@@ -1,39 +1,27 @@
-import { play } from "../scripts/play.js";
+import { play } from './play.js';
 
-const rec_box_img = [];
-const rec_box_p = [];
-for (let index = 0; index < 11; index++) {
-    rec_box_img[index] = document.querySelector(`.box${index + 1} img`);
-    rec_box_p[index] = document.querySelector(`.box${index + 1} p`);
+export function recommended(data, url) {
+  const songs = Array.isArray(data?.songs) ? [...data.songs] : [];
+  const count = Math.min(11, songs.length);
 
-   
-}
+  for (let index = songs.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [songs[index], songs[randomIndex]] = [songs[randomIndex], songs[index]];
+  }
 
-export function recommended(data ,url){
-    
-    const songs = data.songs ;
-    console.log(songs);
-  
-    let currentIndex = songs.length ; 
-    while(currentIndex !=0){
-        let randomIndex = Math.floor(Math.random() * currentIndex);
-        currentIndex--;
+  for (let index = 0; index < 11; index += 1) {
+    const image = document.querySelector(`.box${index + 1} img`);
+    const title = document.querySelector(`.box${index + 1} p`);
+    const song = songs[index];
 
-        [songs [currentIndex],songs[randomIndex]] = [songs[randomIndex] , songs[currentIndex]];
-    }
-    
-    for(let index = 0 ; index<11 ; index ++){
-       
-        
-        rec_box_img[index].src = `${url}/${songs[index].cover}`;
-        console.log(`${url}/${songs[index].cover}`);
-        rec_box_p[index].textContent=songs[index].name;
-        if (rec_box_p[index]) {
-            rec_box_p[index].addEventListener('click', () => {
-                
-                play(songs ,index,songs.length);
-        });
-        }  
-    }
+    if (!image || !title) continue;
+    image.removeAttribute('src');
+    title.textContent = '';
 
+    if (!song) continue;
+    image.src = `${url}/${song.cover}`;
+    image.alt = song.name || 'Recommended song cover';
+    title.textContent = song.name || 'Unknown track';
+    title.onclick = () => play(songs, index);
+  }
 }
