@@ -13,10 +13,10 @@ async function request(path) {
 export async function fetch_data() {
   try {
     const data = await request('/api/enallsong');
-    recommended(data, API_URL);
     if (!Array.isArray(data?.songs) || data.songs.length === 0) {
       throw new Error('The music service returned an empty catalogue.');
     }
+    recommended(data, API_URL);
   } catch (error) {
     console.error('Could not load recommended music:', error);
   }
