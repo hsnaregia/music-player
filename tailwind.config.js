@@ -3,7 +3,7 @@ module.exports = {
   content: [   
      "./public/index.html",      
     "./public/main.js",        
-    "./src/script/**/*.js",   
+    "./src/scripts/**/*.js",\n     "./src/services/**/*.js",   
   
   ],
   theme: {
