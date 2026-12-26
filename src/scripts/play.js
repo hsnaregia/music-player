@@ -1,6 +1,5 @@
 import { MP } from './autoMediaPlayer.js';
-
-const API_URL = 'http://gr.vaxgame.top:3000';
+import { apiUrl } from '../services/api.js';
 const audio = document.getElementById('audio');
 const audioSource = document.getElementById('audioSource');
 const cover = document.getElementById('cover');
@@ -50,15 +49,19 @@ function renderSong() {
   const song = songs[currentIndex];
   if (!song || !audio || !audioSource) return;
 
-  cover.src = `${API_URL}/${song.cover}`;
-  miniCover.src = `${API_URL}/${song.cover}`;
+  cover.src = apiUrl(song.cover);
+  miniCover.src = apiUrl(song.cover);
   songName.textContent = song.name || 'Unknown track';
   miniName.textContent = song.name || 'Unknown track';
   artistName.textContent = song.artist || 'Unknown artist';
 
   audio.pause();
-  audioSource.src = `${API_URL}/stream/${song.src}`;
+  audioSource.src = apiUrl(`stream/${song.src}`);
   audio.load();
+  currentTimeLabel.textContent = '0:00';
+  totalTimeLabel.textContent = '0:00';
+  progress.value = '0';
+  progress.max = '0';
   isPlaying = true;
   updatePlayButtons();
   updateMiniPlayer();
@@ -126,7 +129,10 @@ audio?.addEventListener('pause', () => {
 });
 audio?.addEventListener('loadedmetadata', () => {
   totalTimeLabel.textContent = formatTime(audio.duration);
-  progress.max = String(Math.floor(audio.duration || 0));
+  if (progress) {
+    progress.max = String(Math.floor(audio.duration || 0));
+    progress.value = String(Math.floor(audio.currentTime || 0));
+  }
 });
 audio?.addEventListener('timeupdate', () => {
   currentTimeLabel.textContent = formatTime(audio.currentTime);
@@ -135,7 +141,15 @@ audio?.addEventListener('timeupdate', () => {
   }
 });
 progress?.addEventListener('input', () => {
-  if (audio && Number.isFinite(audio.duration)) {
-    audio.currentTime = Number(progress.value);
+  const nextTime = Number(progress.value);
+  if (audio && Number.isFinite(audio.duration) && Number.isFinite(nextTime)) {
+    audio.currentTime = Math.min(Math.max(nextTime, 0), audio.duration);
   }
+});
+
+audio?.addEventListener('error', () => {
+  isPlaying = false;
+  updatePlayButtons();
+  updateMiniPlayer();
+  console.error('The selected audio track could not be loaded.');
 });
