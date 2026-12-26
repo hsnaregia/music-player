@@ -15,6 +15,8 @@ const progress = document.getElementById('progress');
 const previousButtons = document.querySelectorAll('.backward_btn');
 const nextButtons = document.querySelectorAll('.forward_btn');
 const playButtons = document.querySelectorAll('.play_btn');
+const pauseIconButtons = document.querySelectorAll('#play_media_btn, #play_media_btn3');
+const playIconButtons = document.querySelectorAll('#play_media_btn2, #play_media_btn4');
 
 let songs = [];
 let currentIndex = 0;
@@ -28,7 +30,11 @@ function formatTime(seconds) {
 }
 
 function updatePlayButtons() {
-  playButtons.forEach((button) => {
+  pauseIconButtons.forEach((button) => {
+    button.classList.toggle('show', isPlaying);
+    button.classList.toggle('hide', !isPlaying);
+  });
+  playIconButtons.forEach((button) => {
     button.classList.toggle('show', !isPlaying);
     button.classList.toggle('hide', isPlaying);
   });
