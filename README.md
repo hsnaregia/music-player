@@ -11,6 +11,8 @@ MusiPly is a browser-based music player built with vanilla JavaScript, HTML, and
 - Seek through a track and view elapsed and total time
 - Use the compact player controls
 - Browse a rotating home-page slider
+- Keyboard-accessible artist track cards
+- Playlist index and playback-time utility tests
 
 ## Tech Stack
 
@@ -19,10 +21,11 @@ MusiPly is a browser-based music player built with vanilla JavaScript, HTML, and
 - Tailwind CSS 3
 - Vanilla JavaScript (ES modules)
 - HTML Audio API
+- Node.js built-in test runner
 
 ## Requirements
 
-- Node.js and npm for the Tailwind CLI
+- Node.js 22 or later and npm
 - A local static web server
 - Access to the music API used by this project
 
@@ -30,13 +33,19 @@ The music catalogue and audio files are provided by an external service at `http
 
 ## Setup
 
-Install the dependencies:
+Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
-Build the Tailwind stylesheet from the repository root:
+Run the unit tests:
+
+```bash
+npm test
+```
+
+Build the Tailwind stylesheet:
 
 ```bash
 npm run build
@@ -50,13 +59,7 @@ npm run watch:css
 
 The generated `dist/` directory is build output and is intentionally not committed. Run the build before deploying or serving the site.
 
-Serve the repository root with a local static server after building the stylesheet, then open:
-
-```text
-/public/index.html
-```
-
-For example, you can use the VS Code Live Server extension and open `public/index.html`.
+Serve the repository root with a local static server, then open `/public/index.html`. For example, use the VS Code Live Server extension and open `public/index.html`.
 
 ## Project Structure
 
@@ -74,9 +77,12 @@ music-player/
 │   │   ├── artistPage.js
 │   │   ├── autoMediaPlayer.js
 │   │   ├── play.js
-│   │   └── recommended.js
+│   │   └── player-utils.mjs
 │   └── services/
+│       ├── api.js
 │       └── config.js
+├── tests/
+│   └── player-utils.test.mjs
 ├── tailwind.config.js
 └── package.json
 ```
@@ -92,10 +98,12 @@ The frontend expects the external service to provide:
 
 The response data is expected to include song fields such as `name`, `artist`, `cover`, and `src`. Exact response schemas and backend implementation are outside this repository.
 
+## Tests and Continuous Integration
+
+GitHub Actions runs `npm ci`, syntax checks for the JavaScript modules, `npm test`, and the Tailwind production build on pull requests and pushes to `main`.
+
+The unit tests cover duration formatting, playlist index clamping, and previous/next wrap-around behavior. They do not connect to the external music API or verify real audio playback.
+
 ## Notes
 
 The frontend is intentionally kept framework-free. Playback state and event handlers are managed in JavaScript modules, while the browser's native Audio API handles media playback.
-
-## Continuous Integration
-
-GitHub Actions runs `npm ci` and `npm run build` for pull requests and pushes to `main`. This validates dependency installation and Tailwind CSS generation; it does not verify that the external music API is online or that browser playback works end to end.
